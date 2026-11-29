@@ -1,0 +1,491 @@
+<title>출근길 영어 습관</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one-screen car console — big "now playing" sign on top, huge transport buttons, settings tucked below. Highway-sign green as the accent. */
+:root{
+  --bg:#eef2ef; --panel:#ffffff; --fg:#14201a; --muted:#5b6b62; --line:#d3ddd6;
+  --sign:#0b6b45; --sign-fg:#ffffff; --sign-soft:#d7eee2; --think:#c98a00;
+  --ko:"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --en:"Space Grotesk","Noto Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1210; --panel:#141d19; --fg:#e8f0eb; --muted:#93a59b; --line:#25332c;
+  --sign:#12854f; --sign-fg:#ffffff; --sign-soft:#173a2a; --think:#f0b429; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1210; --panel:#141d19; --fg:#e8f0eb; --muted:#93a59b; --line:#25332c;
+  --sign:#12854f; --sign-fg:#ffffff; --sign-soft:#173a2a; --think:#f0b429; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--ko);font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding-block:16px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.35rem;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+header .day{font-family:var(--en);font-size:.8rem;font-weight:700;color:var(--sign);letter-spacing:.08em;text-transform:uppercase}
+.label{font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:8px 14px;font:500 .95rem var(--ko);cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--sign);border-color:var(--sign);color:var(--sign-fg)}
+.chip .n{font-family:var(--en);opacity:.75;margin-left:4px;font-size:.85em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:4px}
+.seg button{border:0;background:transparent;color:var(--fg);border-radius:10px;padding:10px 6px;font:500 .9rem var(--ko);cursor:pointer;min-height:52px;line-height:1.25}
+.seg button small{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.seg button[aria-pressed="true"]{background:var(--sign-soft);color:var(--fg);font-weight:700;box-shadow:inset 0 0 0 2px var(--sign)}
+
+/* the "sign" */
+.sign{background:var(--sign);color:var(--sign-fg);border-radius:18px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px;min-height:230px;
+  border:3px solid var(--sign);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
+.sign .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;font-weight:700;letter-spacing:.04em}
+.sign .tag{background:rgba(255,255,255,.18);border-radius:6px;padding:2px 8px}
+.sign .count{font-family:var(--en);font-variant-numeric:tabular-nums}
+.who{font-family:var(--en);font-weight:700;font-size:.9rem;opacity:.85;min-height:1.3em}
+.ko{font-size:clamp(1.4rem,5.4vw,2rem);font-weight:700;line-height:1.35;text-wrap:balance;min-height:2.7em}
+.en{font-family:var(--en);font-size:clamp(1.15rem,4.4vw,1.6rem);font-weight:500;line-height:1.35;text-wrap:balance;min-height:2.7em;transition:opacity .25s}
+.en.hide{opacity:.0}
+.status{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;min-height:32px}
+.dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.5);flex:none}
+.status[data-s="think"] .dot{background:var(--think);animation:pulse 1s infinite}
+.status[data-s="ko"] .dot,.status[data-s="en"] .dot{background:#fff}
+@keyframes pulse{50%{transform:scale(1.5)}}
+.bar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+
+.transport{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px}
+.transport button{border:0;border-radius:18px;background:var(--panel);color:var(--fg);min-height:88px;cursor:pointer;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--line)}
+.transport button.play{background:var(--fg);color:var(--bg);box-shadow:none}
+.transport svg{width:40px;height:40px}
+.transport .play svg{width:52px;height:52px}
+button:focus-visible,.chip:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--think);outline-offset:2px}
+
+details{background:var(--panel);border:2px solid var(--line);border-radius:14px}
+summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:24px}
+.settings{padding:0 16px 16px;display:grid;gap:14px}
+.row{display:grid;grid-template-columns:7.5em 1fr 3.5em;align-items:center;gap:10px}
+.row output{font-family:var(--en);font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+.row input[type=range]{width:100%;accent-color:var(--sign);min-width:0}
+.toggles{display:grid;gap:10px}
+.toggles label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.toggles input{width:22px;height:22px;accent-color:var(--sign);flex:none;margin-top:1px}
+.toggles small{display:block;color:var(--muted);font-size:.8rem}
+select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem}
+.list{display:flex;flex-direction:column}
+.list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.2em 1fr;gap:8px;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer}
+.list button:focus-visible{outline:3px solid var(--think);outline-offset:-3px}
+.list button[aria-current="true"]{background:var(--sign-soft)}
+.list .i{font-family:var(--en);color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;padding-top:2px}
+.list .k{font-weight:500;min-width:0}
+.list .e{font-family:var(--en);color:var(--muted);font-size:.9rem;display:block}
+.tips{color:var(--muted);font-size:.85rem;padding:0 16px 16px;margin:0;display:grid;gap:6px}
+.warn{background:var(--sign-soft);border-radius:12px;padding:10px 14px;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="day">English Habit · Day 01</div>
+      <h1>매일 하는 습관 말하기</h1>
+    </div>
+    <span class="label" style="margin:0">단순 현재 시제 평서문</span>
+  </header>
+
+  <div id="warn" class="warn" hidden></div>
+
+  <section>
+    <div class="label">들을 범위</div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section>
+    <div class="label">학습 방식</div>
+    <div class="seg" id="modes">
+      <button data-m="ko-en" aria-pressed="true">한→영 말하기<small>한국어 듣고 내가 영어로</small></button>
+      <button data-m="en-ko">영→한 이해<small>영어 듣고 뜻 확인</small></button>
+      <button data-m="en">영어 쉐도잉<small>따라 말하기</small></button>
+    </div>
+  </section>
+
+  <section class="sign" aria-live="polite">
+    <div class="top"><span class="tag" id="sec">핵심 문장</span><span class="count" id="count">1 / 1</span></div>
+    <div class="who" id="who"></div>
+    <div class="ko" id="ko">재생 버튼을 누르면 시작해요</div>
+    <div class="en" id="en">Tap play to start.</div>
+    <div class="status" id="status" data-s="idle"><span class="dot"></span><span id="statusText">대기 중</span></div>
+    <div class="bar"><i id="bar"></i></div>
+  </section>
+
+  <div class="transport">
+    <button id="prev" aria-label="이전"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="play" class="play" aria-label="재생"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
+    <button id="next" aria-label="다음"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+
+  <details id="setBox">
+    <summary>재생 설정</summary>
+    <div class="settings">
+      <div class="row"><label for="rate">영어 속도</label><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"><output id="rateO"></output></div>
+      <div class="row"><label for="think">말할 시간</label><input type="range" id="think" min="1" max="8" step="0.5" value="3.5"><output id="thinkO"></output></div>
+      <div class="row"><label for="rep">영어 반복</label><input type="range" id="rep" min="1" max="3" step="1" value="2"><output id="repO"></output></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="hideEn" checked><span>영어 문장 가리기<small>영어 음성이 나올 때 화면에 보여줘요</small></span></label>
+        <label><input type="checkbox" id="loop" checked><span>끝나면 처음부터 반복</span></label>
+        <label><input type="checkbox" id="shuffle"><span>순서 섞기</span></label>
+        <label><input type="checkbox" id="wake" checked><span>화면 꺼짐 방지<small>거치대에 두고 쓸 때 켜두세요</small></span></label>
+        <label><input type="checkbox" id="media"><span>블루투스·핸들 버튼 연동 (베타)<small>무음 오디오를 함께 틀어 차량의 재생/다음/이전 버튼을 받아요. 기기에 따라 동작이 다를 수 있어요</small></span></label>
+      </div>
+      <div class="row" style="grid-template-columns:7.5em 1fr"><label for="enVoice">영어 목소리</label><select id="enVoice"></select></div>
+      <div class="row" style="grid-template-columns:7.5em 1fr"><label for="koVoice">한국어 목소리</label><select id="koVoice"></select></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>전체 목록 <span id="listCount" style="font-weight:400;color:var(--muted)"></span></summary>
+    <div class="list" id="list"></div>
+  </details>
+
+  <details>
+    <summary>차에서 쓰는 법</summary>
+    <ol class="tips">
+      <li>출발 전에 범위와 방식을 고르고 재생을 누른 뒤 거치대에 두세요.</li>
+      <li><b>한→영 말하기</b>: 한국어를 듣고 신호음 없이 이어지는 "말할 시간" 동안 영어로 소리 내 말해 본 뒤, 정답 영어를 들어요.</li>
+      <li>휴대폰을 차량 블루투스에 연결하면 차 스피커로 나와요.</li>
+      <li>소리가 안 나면 휴대폰 설정의 텍스트 음성 변환(TTS)에 영어·한국어 음성이 설치되어 있는지 확인하세요.</li>
+      <li>운전 중에는 화면을 보지 말고 귀로만 들으세요.</li>
+    </ol>
+  </details>
+</div>
+
+<script>
+const DATA = {
+  words: [
+    ["do","(혼자 하는 운동을) 하다"],["work out","운동을 하다"],["play","(상대방이 있는 경기를) 하다"],
+    ["jog","조깅을 하다"],["weekend","주말"],["like","좋아하다"],["hate","싫어하다"],
+    ["learn to","~하는 것을 배우다"],["surf","서핑하다"],["these days","요즘에"],
+    ["stretch","스트레칭을 하다"],["have","먹다, 마시다"],["skip","거르다"]
+  ],
+  sentences: [
+    ["나는 퇴근 후에 요가 해.","I do yoga after work."],
+    ["나는 퇴근 후에 홈트레이닝을 해.","I work out at home after work."],
+    ["나는 출근 전에 축구를 해.","I play soccer before work."],
+    ["우리는 주말마다 조깅을 해.","We jog every weekend."],
+    ["그는 운동을 엄청나게 좋아해.","He likes exercising so much."],
+    ["그는 운동을 엄청나게 싫어해.","He hates exercising very much."],
+    ["그녀는 요즘 서핑을 배워.","She learns to surf these days."],
+    ["우리는 운동 전에 스트레칭을 해.","We stretch before exercising."],
+    ["우리 가족은 매일 아침 아침을 챙겨 먹어.","My family has breakfast every morning."],
+    ["우리 가족은 매일 아침 아침을 걸러.","My family skips breakfast every morning."]
+  ],
+  dialogs: [
+    {title:"건강을 위해 뭘 하는지 묻기", lines:[
+      ["Jason","What do you do to keep healthy?","건강을 지키기 위해 넌 뭘 하니?"],
+      ["Erin","I do yoga after work. What about you?","나는 퇴근 후에 요가 해. 넌?"],
+      ["Jason","I jog every morning.","나는 매일 아침 조깅을 해."],
+      ["Erin","Every morning? That's why you look healthy.","매일 아침? 그래서 네가 건강해 보이는구나."]]},
+    {title:"Tom의 운동 습관", lines:[
+      ["Erin","What does Tom do to stay healthy?","Tom은 건강을 유지하기 위해 뭘 하니?"],
+      ["Jason","He plays soccer before work and he works out at the gym again after work.","걔는 출근 전에 축구를 하고 퇴근 후에는 체육관에 가서 또 운동을 해."],
+      ["Erin","Wow, it sounds like he likes exercising so much.","와, 걔는 운동을 진짜 좋아하나 보다."],
+      ["Jason","Exactly.","맞아."]]},
+    {title:"아침 식사 하는지 묻기", lines:[
+      ["Erin","My family has breakfast every morning.","우리 가족은 매일 아침 아침을 챙겨 먹어."],
+      ["Jason","That's a good habit! What do you usually eat for breakfast?","좋은 습관이네! 아침으로 보통 뭘 먹는데?"],
+      ["Erin","We usually have some toast and cereal with coffee. What about you?","우리는 대개 토스트랑 시리얼을 커피랑 같이 먹어. 넌?"],
+      ["Jason","I skip breakfast. Instead, I have a very big lunch.","나는 아침을 걸러. 대신 어마어마한 양의 점심을 먹지."]]}
+  ],
+  writing: [
+    ["나는 출근 전에 운동해.","I work out before work."],
+    ["그는 퇴근 후에 운동해.","He works out after work."],
+    ["우리는 주말마다 쇼핑해.","We shop every weekend."],
+    ["Erin은 일요일마다 쇼핑해.","Erin shops every Sunday."],
+    ["우리는 매일 아침 커피를 마셔.","We drink coffee every morning."],
+    ["나는 저녁마다 뉴스를 봐.","I watch the news every evening."],
+    ["Erin은 주말마다 운전을 배워.","Erin learns to drive every weekend."],
+    ["우리 언니는 매일 저녁 식사를 걸러.","My sister skips dinner every day."],
+    ["태양은 동쪽에서 뜬다.","The sun rises in the east."],
+    ["우리 아빠는 퇴근 후에 탁구를 치셔.","My father plays table tennis after work."]
+  ],
+  grammar: [
+    ["나는 Erin이랑 영어 공부해.","I study English with Erin."],
+    ["나는 매일 커피를 마셔요.","I drink coffee every day."],
+    ["물은 100도에서 끓는다.","Water boils at 100 degrees Celsius."],
+    ["일찍 일어나는 새가 벌레를 잡는다.","The early bird catches the worm."],
+    ["그녀는 Erin을 사랑해.","She loves Erin."]
+  ]
+};
+const SECTIONS = [
+  {id:"words",name:"단어",tag:"단어"},
+  {id:"sentences",name:"핵심 문장",tag:"말하기"},
+  {id:"dialogs",name:"실전 대화",tag:"듣기"},
+  {id:"writing",name:"응용 문장",tag:"쓰기"},
+  {id:"grammar",name:"문법 예문",tag:"문법"}
+];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){try{const v=localStorage.getItem("ed_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("ed_"+k,JSON.stringify(v))}catch(e){}}
+};
+
+const state = {
+  on: new Set(store.get("sections",["sentences","dialogs"])),
+  mode: store.get("mode","ko-en"),
+  items: [], idx: 0, playing:false, run:0
+};
+
+/* ---------- playlist ---------- */
+function build(){
+  const out=[];
+  for(const s of SECTIONS){
+    if(!state.on.has(s.id)) continue;
+    if(s.id==="words") DATA.words.forEach(([en,ko])=>out.push({kind:"word",sec:s.name,en,ko}));
+    else if(s.id==="dialogs") DATA.dialogs.forEach((d,i)=>out.push({kind:"dialog",sec:`대화 ${String(i+1).padStart(2,"0")}`,title:d.title,lines:d.lines}));
+    else DATA[s.id].forEach(([ko,en])=>out.push({kind:"sent",sec:s.name,ko,en}));
+  }
+  if($("shuffle").checked){for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}}
+  state.items=out; state.idx=Math.min(state.idx,Math.max(0,out.length-1));
+  renderList(); show(state.items[state.idx]);
+}
+
+function renderChips(){
+  $("chips").innerHTML="";
+  for(const s of SECTIONS){
+    const b=document.createElement("button");
+    b.className="chip"; b.setAttribute("aria-pressed",state.on.has(s.id));
+    const n = DATA[s.id].length;
+    b.innerHTML=`${s.name}<span class="n">${n}</span>`;
+    b.onclick=()=>{state.on.has(s.id)?state.on.delete(s.id):state.on.add(s.id);
+      if(!state.on.size) state.on.add(s.id);
+      store.set("sections",[...state.on]); renderChips(); stop(); state.idx=0; build();};
+    $("chips").appendChild(b);
+  }
+}
+function renderList(){
+  const L=$("list"); L.innerHTML="";
+  $("listCount").textContent=`· ${state.items.length}개`;
+  state.items.forEach((it,i)=>{
+    const b=document.createElement("button");
+    b.setAttribute("aria-current",i===state.idx);
+    const k = it.kind==="dialog"? `${it.sec} · ${it.title}` : it.kind==="word"? it.ko : it.ko;
+    const e = it.kind==="dialog"? it.lines[0][1]+" …" : it.en;
+    b.innerHTML=`<span class="i">${String(i+1).padStart(2,"0")}</span><span class="k">${esc(k)}<span class="e">${esc(e)}</span></span>`;
+    b.onclick=()=>{state.idx=i; if(state.playing){start()} else {show(state.items[i]); markList();}};
+    L.appendChild(b);
+  });
+}
+function markList(){[...$("list").children].forEach((b,i)=>b.setAttribute("aria-current",i===state.idx))}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- display ---------- */
+function show(it,line){
+  if(!it){$("ko").textContent="범위를 골라 주세요";$("en").textContent="";return}
+  $("sec").textContent=it.sec;
+  $("count").textContent=`${state.idx+1} / ${state.items.length}`;
+  $("bar").style.width=`${((state.idx+1)/state.items.length)*100}%`;
+  if(it.kind==="dialog"){
+    const l = it.lines[line??0];
+    $("who").textContent = `${it.title} — ${l[0]}`;
+    $("ko").textContent=l[2]; $("en").textContent=l[1];
+  } else {
+    $("who").textContent = it.kind==="word"?"Word":"";
+    $("ko").textContent=it.ko; $("en").textContent=it.en;
+  }
+  $("en").classList.toggle("hide", $("hideEn").checked && state.mode==="ko-en" && state.playing);
+}
+function status(s,txt){$("status").dataset.s=s;$("statusText").textContent=txt}
+
+/* ---------- speech ---------- */
+const voices={en:null,ko:null};
+let pending=new Set();
+function loadVoices(){
+  const all=speechSynthesis.getVoices();
+  const en=all.filter(v=>/^en[-_]/i.test(v.lang)), ko=all.filter(v=>/^ko/i.test(v.lang));
+  const rank=v=>(/en[-_]US/i.test(v.lang)?4:0)+(/google|samantha|natural|neural|premium|enhanced/i.test(v.name)?2:0)+(v.localService?1:0);
+  en.sort((a,b)=>rank(b)-rank(a));
+  fill($("enVoice"),en,"enVoice"); fill($("koVoice"),ko,"koVoice");
+  pick();
+  const w=[];
+  if(!en.length) w.push("영어");
+  if(!ko.length) w.push("한국어");
+  if(all.length && w.length){$("warn").hidden=false;$("warn").textContent=`이 기기에서 ${w.join("·")} 음성을 찾지 못했어요. 휴대폰 설정 → 텍스트 음성 변환에서 음성 데이터를 설치해 주세요.`}
+  else $("warn").hidden=true;
+}
+function fill(sel,list,key){
+  const saved=store.get(key,""); sel.innerHTML="";
+  list.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=`${v.name} (${v.lang})`;if(v.name===saved)o.selected=true;sel.appendChild(o)});
+  if(!list.length){const o=document.createElement("option");o.textContent="기본 음성";sel.appendChild(o)}
+}
+function pick(){
+  const all=speechSynthesis.getVoices();
+  voices.en=all.find(v=>v.name===$("enVoice").value)||null;
+  voices.ko=all.find(v=>v.name===$("koVoice").value)||null;
+}
+function speak(text,lang,opt={}){
+  return new Promise(res=>{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang = lang==="en"?"en-US":"ko-KR";
+    const v=voices[lang]; if(v) u.voice=v;
+    u.rate = lang==="en"? +$("rate").value : 1.0;
+    u.pitch = opt.pitch||1;
+    const done=()=>{pending.delete(done);res()};
+    pending.add(done);
+    u.onend=done; u.onerror=done;
+    speechSynthesis.speak(u);
+  });
+}
+function wait(ms){return new Promise(res=>{const t=setTimeout(done,ms);function done(){clearTimeout(t);pending.delete(done);res()}pending.add(done)})}
+
+/* ---------- player ---------- */
+class Abort extends Error{}
+function guard(run){if(run!==state.run||!state.playing) throw new Abort()}
+
+async function thinkPause(run,sec){
+  const end=Date.now()+sec*1000;
+  while(Date.now()<end){
+    guard(run);
+    status("think",`영어로 말해 보세요 · ${Math.ceil((end-Date.now())/1000)}초`);
+    await wait(Math.min(250,end-Date.now()));
+  }
+  guard(run);
+}
+const shadowGap = (t)=> Math.max(1500, t.split(/\s+/).length*520/(+$("rate").value));
+
+async function playEn(run,text,opt){
+  $("en").classList.remove("hide");
+  const rep=+$("rep").value;
+  for(let r=0;r<rep;r++){
+    guard(run); status("en", rep>1?`영어 (${r+1}/${rep})`:"영어");
+    await speak(text,"en",opt); guard(run);
+    if(state.mode==="en"){ status("think","따라 말해 보세요"); await wait(shadowGap(text)); }
+    else if(r<rep-1) await wait(700);
+  }
+}
+async function playPair(run,ko,en,opt){
+  const mode=state.mode, think=+$("think").value;
+  const hide=$("hideEn").checked && mode==="ko-en";
+  $("en").classList.toggle("hide",hide);
+  if(mode==="ko-en"){
+    status("ko","한국어"); await speak(ko,"ko"); guard(run);
+    await thinkPause(run, opt.short?Math.max(1,think*0.6):think);
+    await playEn(run,en,opt);
+  } else if(mode==="en-ko"){
+    status("en","영어"); await speak(en,"en",opt); guard(run); await wait(500);
+    status("ko","뜻"); await speak(ko,"ko"); guard(run); await wait(500);
+    status("en","다시 영어"); await speak(en,"en",opt); guard(run);
+  } else {
+    await playEn(run,en,opt);
+  }
+}
+const PITCH={Jason:0.85,Erin:1.15};
+async function playItem(run,it){
+  if(it.kind==="dialog"){
+    for(let i=0;i<it.lines.length;i++){
+      guard(run); show(it,i);
+      const [who,en,ko]=it.lines[i];
+      await playPair(run,ko,en,{pitch:PITCH[who]||1});
+      await wait(700);
+    }
+    if(state.mode!=="ko-en"){ /* 끝에 대화를 한 번 자연스럽게 이어 듣기 */
+      status("en","대화 전체 듣기"); await wait(800);
+      for(let i=0;i<it.lines.length;i++){guard(run);show(it,i);$("en").classList.remove("hide");await speak(it.lines[i][1],"en",{pitch:PITCH[it.lines[i][0]]||1});await wait(350)}
+    }
+  } else {
+    show(it);
+    if(it.kind==="word") await playPair(run,it.ko,it.en,{short:true});
+    else await playPair(run,it.ko,it.en,{});
+  }
+}
+async function loop(run){
+  try{
+    while(true){
+      guard(run);
+      const it=state.items[state.idx]; markList(); updateMedia(it);
+      await playItem(run,it);
+      await wait(1200); guard(run);
+      if(state.idx<state.items.length-1) state.idx++;
+      else if($("loop").checked){ if($("shuffle").checked) build(); state.idx=0; status("idle","처음부터 다시"); await wait(1500);}
+      else { setPlaying(false); status("idle","모두 들었어요"); return; }
+    }
+  }catch(e){ if(!(e instanceof Abort)) {console.error(e); setPlaying(false); status("idle","재생이 멈췄어요. 다시 눌러 주세요");} }
+}
+function cancelAll(){state.run++; speechSynthesis.cancel(); [...pending].forEach(f=>f());}
+function start(){ if(!state.items.length) return; cancelAll(); setPlaying(true); loop(state.run); }
+function stop(){ cancelAll(); setPlaying(false); status("idle","일시 정지"); $("en").classList.remove("hide"); }
+function setPlaying(p){
+  state.playing=p;
+  $("play").setAttribute("aria-label",p?"일시 정지":"재생");
+  $("playIcon").innerHTML = p? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+  p? wakeOn() : wakeOff();
+  if(silent){ p&&$("media").checked ? silent.play().catch(()=>{}) : silent.pause(); }
+  if("mediaSession" in navigator) navigator.mediaSession.playbackState=p?"playing":"paused";
+}
+function step(d){
+  if(!state.items.length) return;
+  state.idx=(state.idx+d+state.items.length)%state.items.length;
+  if(state.playing) start(); else {show(state.items[state.idx]); markList();}
+}
+
+/* ---------- wake lock & media session ---------- */
+let lock=null;
+async function wakeOn(){ if(!$("wake").checked||!("wakeLock" in navigator)) return; try{lock=await navigator.wakeLock.request("screen")}catch(e){} }
+function wakeOff(){ try{lock&&lock.release()}catch(e){} lock=null; }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&state.playing) wakeOn(); });
+
+let silent=null;
+function silentWav(){
+  const sr=8000,n=sr*2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
+function setupMedia(){
+  if(silent) return;
+  silent=new Audio(silentWav()); silent.loop=true; silent.volume=0.01;
+  if("mediaSession" in navigator){
+    const ms=navigator.mediaSession;
+    ms.setActionHandler("play",()=>start());
+    ms.setActionHandler("pause",()=>stop());
+    try{ms.setActionHandler("nexttrack",()=>step(1));ms.setActionHandler("previoustrack",()=>step(-1));}catch(e){}
+  }
+}
+function updateMedia(it){
+  if(!("mediaSession" in navigator)||!it||!window.MediaMetadata) return;
+  navigator.mediaSession.metadata=new MediaMetadata({title: it.kind==="dialog"?it.title:it.en, artist:`영어 습관 01일차 · ${it.sec}`, album:"출근길 영어 습관"});
+}
+
+/* ---------- wiring ---------- */
+function bindRange(id,fmt){
+  const el=$(id),o=$(id+"O"); el.value=store.get(id,el.value);
+  const f=()=>{o.textContent=fmt(+el.value);store.set(id,el.value)}; el.oninput=f; f();
+}
+bindRange("rate",v=>v.toFixed(2)+"×");
+bindRange("think",v=>v+"초");
+bindRange("rep",v=>v+"번");
+for(const id of ["hideEn","loop","shuffle","wake","media"]){
+  const el=$(id); el.checked=store.get(id,el.checked);
+  el.onchange=()=>{store.set(id,el.checked);
+    if(id==="shuffle"){stop();state.idx=0;build();}
+    if(id==="media"){ if(el.checked) setupMedia(); if(silent) state.playing&&el.checked?silent.play().catch(()=>{}):silent.pause(); }
+    if(id==="wake"){ el.checked&&state.playing?wakeOn():wakeOff(); }
+  };
+}
+$("enVoice").onchange=()=>{store.set("enVoice",$("enVoice").value);pick()};
+$("koVoice").onchange=()=>{store.set("koVoice",$("koVoice").value);pick()};
+[...$("modes").children].forEach(b=>{
+  b.setAttribute("aria-pressed",b.dataset.m===state.mode);
+  b.onclick=()=>{state.mode=b.dataset.m;store.set("mode",state.mode);
+    [...$("modes").children].forEach(x=>x.setAttribute("aria-pressed",x===b)); if(state.playing) start();};
+});
+$("play").onclick=()=>{ if($("media").checked) setupMedia(); state.playing?stop():start(); };
+$("next").onclick=()=>step(1);
+$("prev").onclick=()=>step(-1);
+
+if(!("speechSynthesis" in window)){
+  $("warn").hidden=false; $("warn").textContent="이 브라우저는 음성 읽기를 지원하지 않아요. 휴대폰의 Chrome이나 Safari로 열어 주세요.";
+} else {
+  loadVoices(); speechSynthesis.onvoiceschanged=loadVoices;
+}
+renderChips(); build();
+</script>
