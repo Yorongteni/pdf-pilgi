@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: one-screen car console — big "now playing" sign on top, huge transport buttons, settings tucked below. Highway-sign green as the accent. */
+/* Layout: one-screen car console — course route on top, big "now playing" road sign, huge transport buttons, settings tucked below. Highway-sign green accent. */
 :root{
   --bg:#eef2ef; --panel:#ffffff; --fg:#14201a; --muted:#5b6b62; --line:#d3ddd6;
   --sign:#0b6b45; --sign-fg:#ffffff; --sign-soft:#d7eee2; --think:#c98a00;
@@ -25,6 +25,9 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
 header h1{margin:0;font-size:1.35rem;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
 header .day{font-family:var(--en);font-size:.8rem;font-weight:700;color:var(--sign);letter-spacing:.08em;text-transform:uppercase}
 .label{font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{border:0;background:transparent;color:var(--fg);border-radius:10px;padding:10px 6px;font:700 1rem var(--ko);cursor:pointer;min-height:48px}
+.tabs button[aria-pressed="true"]{background:var(--sign);color:var(--sign-fg)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:8px 14px;font:500 .95rem var(--ko);cursor:pointer;min-height:44px}
 .chip[aria-pressed="true"]{background:var(--sign);border-color:var(--sign);color:var(--sign-fg)}
@@ -34,6 +37,21 @@ header .day{font-family:var(--en);font-size:.8rem;font-weight:700;color:var(--si
 .seg button small{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
 .seg button[aria-pressed="true"]{background:var(--sign-soft);color:var(--fg);font-weight:700;box-shadow:inset 0 0 0 2px var(--sign)}
 
+/* course route */
+.route{display:flex;flex-direction:column;gap:10px}
+.route-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.route-head b{font-size:1.05rem}
+.timer{font-family:var(--en);font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted)}
+.timer.over{color:var(--think)}
+.stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.stop{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.88rem;min-height:44px}
+.stop .no{font-family:var(--en);font-weight:700;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:.8rem;flex:none}
+.stop[data-st="done"] .no{background:var(--sign);color:var(--sign-fg)}
+.stop[data-st="now"]{border-color:var(--sign);background:var(--sign-soft);font-weight:700}
+.stop[data-st="now"] .no{background:var(--think);color:#000}
+.stop:focus-visible{outline:3px solid var(--think);outline-offset:2px}
+.note{font-size:.82rem;color:var(--muted)}
+
 /* the "sign" */
 .sign{background:var(--sign);color:var(--sign-fg);border-radius:18px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px;min-height:230px;
   border:3px solid var(--sign);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
@@ -41,9 +59,9 @@ header .day{font-family:var(--en);font-size:.8rem;font-weight:700;color:var(--si
 .sign .tag{background:rgba(255,255,255,.18);border-radius:6px;padding:2px 8px}
 .sign .count{font-family:var(--en);font-variant-numeric:tabular-nums}
 .who{font-family:var(--en);font-weight:700;font-size:.9rem;opacity:.85;min-height:1.3em}
-.ko{font-size:clamp(1.4rem,5.4vw,2rem);font-weight:700;line-height:1.35;text-wrap:balance;min-height:2.7em}
+.ko{font-size:clamp(1.3rem,5.2vw,1.9rem);font-weight:700;line-height:1.35;text-wrap:balance;min-height:2.7em}
 .en{font-family:var(--en);font-size:clamp(1.15rem,4.4vw,1.6rem);font-weight:500;line-height:1.35;text-wrap:balance;min-height:2.7em;transition:opacity .25s}
-.en.hide{opacity:.0}
+.en.hide{opacity:0}
 .status{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;min-height:32px}
 .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.5);flex:none}
 .status[data-s="think"] .dot{background:var(--think);animation:pulse 1s infinite}
@@ -77,7 +95,7 @@ select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var
 .list .i{font-family:var(--en);color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;padding-top:2px}
 .list .k{font-weight:500;min-width:0}
 .list .e{font-family:var(--en);color:var(--muted);font-size:.9rem;display:block}
-.tips{color:var(--muted);font-size:.85rem;padding:0 16px 16px;margin:0;display:grid;gap:6px}
+.tips{color:var(--muted);font-size:.85rem;padding:0 16px 16px 36px;margin:0;display:grid;gap:6px}
 .warn{background:var(--sign-soft);border-radius:12px;padding:10px 14px;font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -93,13 +111,24 @@ select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var
 
   <div id="warn" class="warn" hidden></div>
 
-  <section>
-    <div class="label">들을 범위</div>
-    <div class="chips" id="chips"></div>
+  <div class="tabs" id="tabs">
+    <button data-t="course" aria-pressed="true">오늘의 코스</button>
+    <button data-t="free" aria-pressed="false">교재 자유 듣기</button>
+  </div>
+
+  <section class="route" id="courseBox">
+    <div class="route-head">
+      <b id="courseTitle"></b>
+      <span class="timer" id="timer">00:00 / 15:00</span>
+    </div>
+    <div class="stops" id="stops"></div>
+    <div class="note">15분이 넘으면 지금 듣는 것까지만 끝내고 멈춰요. 중간에 멈추면 다음에 그 자리부터 이어서 들어요.</div>
   </section>
 
-  <section>
-    <div class="label">학습 방식</div>
+  <section id="freeBox" hidden>
+    <div class="label">들을 범위</div>
+    <div class="chips" id="chips"></div>
+    <div class="label" style="margin-top:14px">학습 방식</div>
     <div class="seg" id="modes">
       <button data-m="ko-en" aria-pressed="true">한→영 듣기<small>한국어 뜻 → 영어</small></button>
       <button data-m="en-ko">영→한 듣기<small>영어 → 뜻 → 영어</small></button>
@@ -108,7 +137,7 @@ select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var
   </section>
 
   <section class="sign" aria-live="polite">
-    <div class="top"><span class="tag" id="sec">핵심 문장</span><span class="count" id="count">1 / 1</span></div>
+    <div class="top"><span class="tag" id="sec">오늘의 코스</span><span class="count" id="count"></span></div>
     <div class="who" id="who"></div>
     <div class="ko" id="ko">재생 버튼을 누르면 시작해요</div>
     <div class="en" id="en">Tap play to start.</div>
@@ -122,16 +151,16 @@ select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var
     <button id="next" aria-label="다음"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
   </div>
 
-  <details id="setBox">
+  <details>
     <summary>재생 설정</summary>
     <div class="settings">
       <div class="row"><label for="rate">영어 속도</label><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"><output id="rateO"></output></div>
       <div class="row"><label for="gap">쉬는 시간</label><input type="range" id="gap" min="0.5" max="6" step="0.5" value="1.5"><output id="gapO"></output></div>
       <div class="row"><label for="rep">영어 반복</label><input type="range" id="rep" min="1" max="3" step="1" value="2"><output id="repO"></output></div>
       <div class="toggles">
-        <label><input type="checkbox" id="hide"><span>영어 문장 가리기<small>한→영 듣기에서 영어가 나올 때까지 화면에서 가려요</small></span></label>
-        <label><input type="checkbox" id="loop" checked><span>끝나면 처음부터 반복</span></label>
-        <label><input type="checkbox" id="shuffle"><span>순서 섞기</span></label>
+        <label><input type="checkbox" id="hide"><span>영어 문장 가리기<small>영어가 나올 때까지 화면에서 가려요 (퀴즈 정답은 항상 가려요)</small></span></label>
+        <label><input type="checkbox" id="loop" checked><span>자유 듣기: 끝나면 처음부터 반복</span></label>
+        <label><input type="checkbox" id="shuffle"><span>자유 듣기: 순서 섞기</span></label>
         <label><input type="checkbox" id="wake" checked><span>화면 꺼짐 방지<small>거치대에 두고 쓸 때 켜두세요</small></span></label>
         <label><input type="checkbox" id="media"><span>블루투스·핸들 버튼 연동 (베타)<small>무음 오디오를 함께 틀어 차량의 재생/다음/이전 버튼을 받아요. 기기에 따라 동작이 다를 수 있어요</small></span></label>
       </div>
@@ -148,10 +177,9 @@ select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var
   <details>
     <summary>차에서 쓰는 법</summary>
     <ol class="tips">
-      <li>출발 전에 범위와 방식을 고르고 재생을 누른 뒤 거치대에 두세요.</li>
+      <li>출발 전에 재생을 누르고 거치대에 두세요. 오늘의 코스는 약 10~12분이고, 순서대로 한 번 재생돼요.</li>
       <li>마이크는 쓰지 않아요. 듣기만 하면 되고, 따라 말하거나 속으로 떠올리는 건 자유예요.</li>
-      <li><b>쉬는 시간</b>을 늘리면 한국어를 듣고 영어가 나오기 전에 스스로 떠올려 볼 여유가 생겨요.</li>
-      <li>휴대폰을 차량 블루투스에 연결하면 차 스피커로 나와요.</li>
+      <li>퀴즈는 문제를 듣고 쉬는 동안 속으로 답을 떠올린 뒤 정답을 들어요.</li>
       <li>소리가 안 나면 휴대폰 설정의 텍스트 음성 변환(TTS)에 영어·한국어 음성이 설치되어 있는지 확인하세요.</li>
       <li>운전 중에는 화면을 보지 말고 귀로만 들으세요.</li>
     </ol>
@@ -159,6 +187,7 @@ select{width:100%;min-width:0;padding:8px;border-radius:8px;border:2px solid var
 </div>
 
 <script>
+/* ================= 교재 01일차 ================= */
 const DATA = {
   words: [
     ["do","(혼자 하는 운동을) 하다"],["work out","운동을 하다"],["play","(상대방이 있는 경기를) 하다"],
@@ -216,50 +245,141 @@ const DATA = {
   ]
 };
 const SECTIONS = [
-  {id:"words",name:"단어",tag:"단어"},
-  {id:"sentences",name:"핵심 문장",tag:"말하기"},
-  {id:"dialogs",name:"실전 대화",tag:"듣기"},
-  {id:"writing",name:"응용 문장",tag:"쓰기"},
-  {id:"grammar",name:"문법 예문",tag:"문법"}
+  {id:"words",name:"단어"},{id:"sentences",name:"핵심 문장"},{id:"dialogs",name:"실전 대화"},
+  {id:"writing",name:"응용 문장"},{id:"grammar",name:"문법 예문"}
 ];
+
+/* ================= 오늘의 코스 (12/9) ================= */
+const DRAMA = [
+  ["Erin","Good morning! Do you need any help?","좋은 아침이에요! 도움이 필요하세요?"],
+  ["Jason","Yes, please. When does the dining hall open?","네. 식당은 언제 열어요?"],
+  ["Erin","It opens at six thirty. Do you have breakfast every day?","6시 반에 열어요. 매일 아침 드세요?"],
+  ["Jason","Of course. I swim every morning, so I eat a lot.","물론이죠. 매일 아침 수영을 해서 많이 먹어요."],
+  ["Erin","Wow. What time do you get up?","와. 몇 시에 일어나세요?"],
+  ["Jason","I get up at five. My coach hates late swimmers!","5시에 일어나요. 우리 코치님은 늦는 선수를 싫어하시거든요!"],
+  ["Erin","Ha! The shuttle bus to the pool comes every twenty minutes.","하하! 수영장 가는 셔틀버스는 20분마다 와요."],
+  ["Jason","Thank you! You're a lifesaver.","고마워요! 덕분에 살았어요."]
+];
+const COURSE = {
+  date:"12월 9일 (수)",
+  segs:[
+    {name:"교재 워밍업", intro:"오늘의 코스를 시작할게요. 첫 번째, 교재 핵심 문장으로 몸풀기.",
+     items:[0,2,3,4,8].map(i=>({kind:"sent",ko:DATA.sentences[i][0],en:DATA.sentences[i][1]}))},
+    {name:"내 이야기", intro:"두 번째, 내 이야기. 내 하루를 영어로 들어 봐요.", items:[
+      ["나는 매일 아침 차로 출근해.","I drive to work every morning."],
+      ["나는 출근 전에 커피를 마셔.","I drink coffee before work."],
+      ["나는 차 안에서 영어를 들어.","I listen to English in my car."],
+      ["나는 2027 세계대학경기대회를 위해 영어를 공부해.","I study English for the 2027 World University Games."],
+      ["나는 퇴근 후에 가족과 저녁을 먹어.","I have dinner with my family after work."],
+      ["나는 주말마다 푹 쉬어.","I relax every weekend."]
+    ].map(([ko,en])=>({kind:"sent",ko,en}))},
+    {name:"대회 실전 표현", intro:"세 번째, 대회 현장에서 바로 쓰는 표현. 시간표와 안내는 현재 시제로 말해요.", items:[
+      ["어떤 종목 하세요?","What sport do you play?"],
+      ["도움이 필요하세요?","Do you need any help?"],
+      ["셔틀버스는 20분마다 와요.","The shuttle bus comes every twenty minutes."],
+      ["식당은 아침 7시에 열어요.","The dining hall opens at seven a.m."],
+      ["경기는 오후 2시에 시작해요.","The game starts at two p.m."],
+      ["이 버스는 선수촌으로 가요.","This bus goes to the Athletes' Village."],
+      ["화장실은 저쪽에 있어요.","The restroom is over there."]
+    ].map(([ko,en])=>({kind:"sent",ko,en}))},
+    {name:"문법 변신 퀴즈", intro:"네 번째, 문법 변신 퀴즈. 주어가 바뀌면 동사가 어떻게 바뀔까요? 속으로 떠올려 보세요.", items:[
+      ["I jog every morning.","He","He jogs every morning.","s를 붙여요."],
+      ["I do yoga after work.","She","She does yoga after work.","do는 does가 돼요."],
+      ["We play soccer every weekend.","My brother","My brother plays soccer every weekend.","play는 plays."],
+      ["I have breakfast at seven.","Erin","Erin has breakfast at seven.","have는 has로 바뀌어요."],
+      ["I watch the news every evening.","My father","My father watches the news every evening.","watch처럼 ch로 끝나면 es를 붙여요."],
+      ["They go to the gym after work.","Jason","Jason goes to the gym after work.","go는 goes."],
+      ["I study English in my car.","She","She studies English in her car.","study는 y를 i로 바꾸고 es."],
+      ["The athletes stretch before the game.","The swimmer","The swimmer stretches before the game.","stretch는 stretches."]
+    ].map(([q,who,a,tip])=>({kind:"quiz",q,who,a,tip}))},
+    {name:"드라마 1화", intro:"다섯 번째, 연속 드라마 1화, 선수촌의 아침. 2027 대회 자원봉사자 Erin과 캐나다 수영 선수 Jason의 이야기예요. 먼저 영어로만 들어 보세요. 다 듣고 나면 문제가 나와요.",
+     items:[{kind:"dialog",play:"en",title:"선수촌의 아침",lines:DRAMA}]},
+    {name:"듣고 맞히기", intro:"여섯 번째, 듣고 맞히기. 방금 들은 드라마에 대한 질문이에요.", items:[
+      ["When does the dining hall open?","식당은 몇 시에 열까요?","It opens at six thirty.","6시 반에 열어요."],
+      ["What does Jason do every morning?","Jason은 매일 아침 뭘 할까요?","He swims every morning.","매일 아침 수영을 해요."],
+      ["What time does Jason get up?","Jason은 몇 시에 일어날까요?","He gets up at five.","5시에 일어나요."],
+      ["How often does the shuttle bus come?","셔틀버스는 얼마나 자주 올까요?","It comes every twenty minutes.","20분마다 와요."]
+    ].map(([qen,qko,aen,ako])=>({kind:"listen",qen,qko,aen,ako}))},
+    {name:"드라마 한 줄씩", intro:"일곱 번째, 드라마를 한 줄씩 뜻과 함께 들어요.",
+     items:[{kind:"dialog",play:"study",title:"선수촌의 아침",lines:DRAMA}]},
+    {name:"마무리", intro:"마지막으로 드라마를 영어로만 한 번 더 들어요. 처음보다 훨씬 잘 들릴 거예요.",
+     items:[{kind:"dialog",play:"en",title:"선수촌의 아침",lines:DRAMA},
+            {kind:"say",ko:"오늘 코스 끝! 다음 화 예고. 경기 날 아침, Jason이 늦잠을 자서 아침을 거르는데... 내일 만나요."}]}
+  ]
+};
 
 const $ = id => document.getElementById(id);
 const store = {
   get(k,d){try{const v=localStorage.getItem("ed_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem("ed_"+k,JSON.stringify(v))}catch(e){}}
 };
-
+const LIMIT = 15*60*1000;
 const state = {
+  tab: store.get("tab","course"),
   on: new Set(store.get("sections",["sentences","dialogs"])),
   mode: store.get("mode","ko-en"),
-  items: [], idx: 0, playing:false, run:0
+  items: [], idx: 0, playing:false, run:0,
+  elapsed: store.get("c1209_elapsed",0)
 };
+const isCourse = () => state.tab==="course";
+const mode = () => isCourse() ? "ko-en" : state.mode;
 
 /* ---------- playlist ---------- */
 function build(){
   const out=[];
-  for(const s of SECTIONS){
-    if(!state.on.has(s.id)) continue;
-    if(s.id==="words") DATA.words.forEach(([en,ko])=>out.push({kind:"word",sec:s.name,en,ko}));
-    else if(s.id==="dialogs") DATA.dialogs.forEach((d,i)=>out.push({kind:"dialog",sec:`대화 ${String(i+1).padStart(2,"0")}`,title:d.title,lines:d.lines}));
-    else DATA[s.id].forEach(([ko,en])=>out.push({kind:"sent",sec:s.name,ko,en}));
+  if(isCourse()){
+    COURSE.segs.forEach((s,si)=>{
+      out.push({kind:"say",seg:si,sec:s.name,ko:s.intro,intro:true});
+      s.items.forEach(it=>out.push({...it,seg:si,sec:s.name}));
+    });
+    state.items=out;
+    state.idx=Math.min(store.get("c1209_idx",0),out.length-1);
+  } else {
+    for(const s of SECTIONS){
+      if(!state.on.has(s.id)) continue;
+      if(s.id==="words") DATA.words.forEach(([en,ko])=>out.push({kind:"sent",short:true,sec:s.name,en,ko}));
+      else if(s.id==="dialogs") DATA.dialogs.forEach((d,i)=>out.push({kind:"dialog",play:"free",sec:`대화 ${String(i+1).padStart(2,"0")}`,title:d.title,lines:d.lines}));
+      else DATA[s.id].forEach(([ko,en])=>out.push({kind:"sent",sec:s.name,ko,en}));
+    }
+    if($("shuffle").checked){for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}}
+    state.items=out; state.idx=0;
   }
-  if($("shuffle").checked){for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}}
-  state.items=out; state.idx=Math.min(state.idx,Math.max(0,out.length-1));
-  renderList(); show(state.items[state.idx]);
+  $("courseBox").hidden=!isCourse(); $("freeBox").hidden=isCourse();
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===state.tab));
+  renderList(); renderStops(); show(state.items[state.idx]); tick();
 }
 
+function renderStops(){
+  $("courseTitle").textContent=`${COURSE.date} 코스 · 약 11분`;
+  const cur=state.items[state.idx]?.seg ?? 0;
+  $("stops").innerHTML="";
+  COURSE.segs.forEach((s,i)=>{
+    const b=document.createElement("button"); b.className="stop";
+    b.dataset.st = !isCourse()?"":(i<cur?"done":i===cur?"now":"");
+    b.innerHTML=`<span class="no">${i+1}</span><span>${esc(s.name)}</span>`;
+    b.onclick=()=>{state.idx=state.items.findIndex(it=>it.seg===i); saveIdx(); state.playing?start():(show(state.items[state.idx]),markList())};
+    $("stops").appendChild(b);
+  });
+}
 function renderChips(){
   $("chips").innerHTML="";
   for(const s of SECTIONS){
     const b=document.createElement("button");
     b.className="chip"; b.setAttribute("aria-pressed",state.on.has(s.id));
-    const n = DATA[s.id].length;
-    b.innerHTML=`${s.name}<span class="n">${n}</span>`;
+    b.innerHTML=`${s.name}<span class="n">${DATA[s.id].length}</span>`;
     b.onclick=()=>{state.on.has(s.id)?state.on.delete(s.id):state.on.add(s.id);
       if(!state.on.size) state.on.add(s.id);
-      store.set("sections",[...state.on]); renderChips(); stop(); state.idx=0; build();};
+      store.set("sections",[...state.on]); renderChips(); stop(); build();};
     $("chips").appendChild(b);
+  }
+}
+function itemLabel(it){
+  switch(it.kind){
+    case "dialog": return [`${it.title} (${it.play==="en"?"영어로만":"한 줄씩"})`, it.lines[0][1]+" …"];
+    case "quiz": return [`${it.q} → ${it.who}`, it.a];
+    case "listen": return [it.qko, it.qen];
+    case "say": return [it.intro?`▶ ${it.sec}`:it.ko, ""];
+    default: return [it.ko, it.en];
   }
 }
 function renderList(){
@@ -268,47 +388,48 @@ function renderList(){
   state.items.forEach((it,i)=>{
     const b=document.createElement("button");
     b.setAttribute("aria-current",i===state.idx);
-    const k = it.kind==="dialog"? `${it.sec} · ${it.title}` : it.kind==="word"? it.ko : it.ko;
-    const e = it.kind==="dialog"? it.lines[0][1]+" …" : it.en;
+    const [k,e]=itemLabel(it);
     b.innerHTML=`<span class="i">${String(i+1).padStart(2,"0")}</span><span class="k">${esc(k)}<span class="e">${esc(e)}</span></span>`;
-    b.onclick=()=>{state.idx=i; if(state.playing){start()} else {show(state.items[i]); markList();}};
+    b.onclick=()=>{state.idx=i; saveIdx(); if(state.playing){start()} else {show(state.items[i]); markList();}};
     L.appendChild(b);
   });
 }
-function markList(){[...$("list").children].forEach((b,i)=>b.setAttribute("aria-current",i===state.idx))}
-function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function markList(){[...$("list").children].forEach((b,i)=>b.setAttribute("aria-current",i===state.idx)); if(isCourse()) renderStops();}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function saveIdx(){ if(isCourse()) store.set("c1209_idx",state.idx); }
 
 /* ---------- display ---------- */
+function setText(who,ko,en,hide){
+  $("who").textContent=who; $("ko").textContent=ko; $("en").textContent=en;
+  $("en").classList.toggle("hide",!!hide);
+}
 function show(it,line){
-  if(!it){$("ko").textContent="범위를 골라 주세요";$("en").textContent="";return}
-  $("sec").textContent=it.sec;
+  if(!it){setText("","범위를 골라 주세요","");return}
+  $("sec").textContent=isCourse()?`${it.seg+1}. ${it.sec}`:it.sec;
   $("count").textContent=`${state.idx+1} / ${state.items.length}`;
   $("bar").style.width=`${((state.idx+1)/state.items.length)*100}%`;
-  if(it.kind==="dialog"){
-    const l = it.lines[line??0];
-    $("who").textContent = `${it.title} — ${l[0]}`;
-    $("ko").textContent=l[2]; $("en").textContent=l[1];
-  } else {
-    $("who").textContent = it.kind==="word"?"Word":"";
-    $("ko").textContent=it.ko; $("en").textContent=it.en;
+  const hideSent = $("hide").checked && mode()==="ko-en" && state.playing;
+  switch(it.kind){
+    case "dialog":{const l=it.lines[line??0]; setText(`${it.title} — ${l[0]}`, it.play==="en"?l[1]:l[2], it.play==="en"?"":l[1], it.play!=="en"&&hideSent); break;}
+    case "quiz": setText(`문법 변신 · 주어를 ${it.who}(으)로`, it.q, it.a, state.playing); break;
+    case "listen": setText("듣고 맞히기", `${it.qko}`, `${it.aen} · ${it.ako}`, state.playing); $("who").textContent=`듣고 맞히기 — ${it.qen}`; break;
+    case "say": setText("", it.ko, "", false); break;
+    default: setText(it.short?"Word":"", it.ko, it.en, hideSent);
   }
-  $("en").classList.toggle("hide", $("hide").checked && state.mode==="ko-en" && state.playing);
 }
 function status(s,txt){$("status").dataset.s=s;$("statusText").textContent=txt}
+function reveal(){$("en").classList.remove("hide")}
 
 /* ---------- speech ---------- */
 const voices={en:null,ko:null};
-let pending=new Set();
+const pending=new Set();
 function loadVoices(){
   const all=speechSynthesis.getVoices();
   const en=all.filter(v=>/^en[-_]/i.test(v.lang)), ko=all.filter(v=>/^ko/i.test(v.lang));
   const rank=v=>(/en[-_]US/i.test(v.lang)?4:0)+(/google|samantha|natural|neural|premium|enhanced/i.test(v.name)?2:0)+(v.localService?1:0);
   en.sort((a,b)=>rank(b)-rank(a));
-  fill($("enVoice"),en,"enVoice"); fill($("koVoice"),ko,"koVoice");
-  pick();
-  const w=[];
-  if(!en.length) w.push("영어");
-  if(!ko.length) w.push("한국어");
+  fill($("enVoice"),en,"enVoice"); fill($("koVoice"),ko,"koVoice"); pick();
+  const w=[]; if(!en.length) w.push("영어"); if(!ko.length) w.push("한국어");
   if(all.length && w.length){$("warn").hidden=false;$("warn").textContent=`이 기기에서 ${w.join("·")} 음성을 찾지 못했어요. 휴대폰 설정 → 텍스트 음성 변환에서 음성 데이터를 설치해 주세요.`}
   else $("warn").hidden=true;
 }
@@ -330,8 +451,7 @@ function speak(text,lang,opt={}){
     u.rate = lang==="en"? +$("rate").value : 1.0;
     u.pitch = opt.pitch||1;
     const done=()=>{pending.delete(done);res()};
-    pending.add(done);
-    u.onend=done; u.onerror=done;
+    pending.add(done); u.onend=done; u.onerror=done;
     speechSynthesis.speak(u);
   });
 }
@@ -340,59 +460,69 @@ function wait(ms){return new Promise(res=>{const t=setTimeout(done,ms);function 
 /* ---------- player ---------- */
 class Abort extends Error{}
 function guard(run){if(run!==state.run||!state.playing) throw new Abort()}
+const gap = () => +$("gap").value*1000;
+const PITCH={Jason:0.85,Erin:1.15};
 
-async function thinkPause(run,sec){
-  const end=Date.now()+sec*1000;
-  while(Date.now()<end){
-    guard(run);
-    status("think","잠깐 쉬기");
-    await wait(Math.min(250,end-Date.now()));
-  }
-  guard(run);
-}
-
-async function playEn(run,text,opt){
-  $("en").classList.remove("hide");
+async function pause(run,ms,label="잠깐 쉬기"){ guard(run); status("think",label); await wait(ms); guard(run); }
+async function playEn(run,text,opt={}){
+  reveal();
   const rep=+$("rep").value;
   for(let r=0;r<rep;r++){
     guard(run); status("en", rep>1?`영어 (${r+1}/${rep})`:"영어");
     await speak(text,"en",opt); guard(run);
-    if(r<rep-1) await wait(state.mode==="en" ? +$("gap").value*1000 : 700);
+    if(r<rep-1) await wait(mode()==="en" ? gap() : 700);
   }
 }
-async function playPair(run,ko,en,opt){
-  const mode=state.mode, think=+$("gap").value;
-  const hide=$("hide").checked && mode==="ko-en";
-  $("en").classList.toggle("hide",hide);
-  if(mode==="ko-en"){
+async function playPair(run,ko,en,opt={}){
+  const m=mode();
+  if(m==="ko-en"){
     status("ko","한국어"); await speak(ko,"ko"); guard(run);
-    await thinkPause(run, opt.short?Math.max(0.5,think*0.6):think);
+    await pause(run, opt.short?Math.max(500,gap()*0.6):gap());
     await playEn(run,en,opt);
-  } else if(mode==="en-ko"){
+  } else if(m==="en-ko"){
+    reveal();
     status("en","영어"); await speak(en,"en",opt); guard(run); await wait(500);
     status("ko","뜻"); await speak(ko,"ko"); guard(run); await wait(500);
     status("en","다시 영어"); await speak(en,"en",opt); guard(run);
-  } else {
-    await playEn(run,en,opt);
+  } else await playEn(run,en,opt);
+}
+async function playDialogEn(run,it){
+  for(let i=0;i<it.lines.length;i++){
+    guard(run); show(it,i); status("en",`${it.lines[i][0]}`);
+    await speak(it.lines[i][1],"en",{pitch:PITCH[it.lines[i][0]]||1}); guard(run);
+    await wait(450);
   }
 }
-const PITCH={Jason:0.85,Erin:1.15};
 async function playItem(run,it){
-  if(it.kind==="dialog"){
-    for(let i=0;i<it.lines.length;i++){
-      guard(run); show(it,i);
-      const [who,en,ko]=it.lines[i];
-      await playPair(run,ko,en,{pitch:PITCH[who]||1});
-      await wait(700);
-    }
-    if(state.mode!=="ko-en"){ /* 끝에 대화를 한 번 자연스럽게 이어 듣기 */
-      status("en","대화 전체 듣기"); await wait(800);
-      for(let i=0;i<it.lines.length;i++){guard(run);show(it,i);$("en").classList.remove("hide");await speak(it.lines[i][1],"en",{pitch:PITCH[it.lines[i][0]]||1});await wait(350)}
-    }
-  } else {
-    show(it);
-    if(it.kind==="word") await playPair(run,it.ko,it.en,{short:true});
-    else await playPair(run,it.ko,it.en,{});
+  switch(it.kind){
+    case "say":
+      show(it); status("ko", it.intro?"안내":"마무리"); await speak(it.ko,"ko"); guard(run); break;
+    case "quiz":
+      show(it); status("en","문제"); await speak(it.q,"en"); guard(run); await wait(300);
+      status("ko","주어를 바꾸면?"); await speak(`주어를 바꾸면?`,"ko"); guard(run);
+      status("en",it.who); await speak(it.who+"...","en"); guard(run);
+      await pause(run, Math.max(3000,gap()*2), "속으로 떠올려 보세요");
+      await playEn(run,it.a);
+      if(it.tip){ status("ko","포인트"); await speak(it.tip,"ko"); guard(run); }
+      break;
+    case "listen":
+      show(it); status("en","질문"); await speak(it.qen,"en"); guard(run); await wait(300);
+      status("ko","질문"); await speak(it.qko,"ko"); guard(run);
+      await pause(run, Math.max(3000,gap()*2), "답을 떠올려 보세요");
+      reveal(); status("en","정답"); await speak(it.aen,"en"); guard(run); await wait(300);
+      status("ko","정답"); await speak(it.ako,"ko"); guard(run); break;
+    case "dialog":
+      if(it.play==="en"){ await playDialogEn(run,it); break; }
+      for(let i=0;i<it.lines.length;i++){
+        guard(run); show(it,i);
+        const [who,en,ko]=it.lines[i];
+        await playPair(run,ko,en,{pitch:PITCH[who]||1});
+        await wait(600);
+      }
+      if(it.play==="free" && mode()!=="ko-en"){ status("en","대화 전체 듣기"); await wait(800); await playDialogEn(run,it); }
+      break;
+    default:
+      show(it); await playPair(run,it.ko,it.en,{short:it.short});
   }
 }
 async function loop(run){
@@ -401,16 +531,29 @@ async function loop(run){
       guard(run);
       const it=state.items[state.idx]; markList(); updateMedia(it);
       await playItem(run,it);
-      await wait(1200); guard(run);
-      if(state.idx<state.items.length-1) state.idx++;
-      else if($("loop").checked){ if($("shuffle").checked) build(); state.idx=0; status("idle","처음부터 다시"); await wait(1500);}
+      await wait(it.kind==="say"?600:1100); guard(run);
+      if(isCourse() && state.elapsed>=LIMIT && state.idx<state.items.length-1){
+        state.idx++; saveIdx();
+        status("ko","15분 완료"); await speak("15분이 됐어요. 오늘은 여기까지! 남은 부분은 다음에 이어서 들어요.","ko");
+        setPlaying(false); status("idle","15분 완료 · 다음에 이어서"); return;
+      }
+      if(state.idx<state.items.length-1){ state.idx++; saveIdx(); continue; }
+      if(isCourse()){
+        state.idx=0; saveIdx(); state.elapsed=0; store.set("c1209_elapsed",0);
+        setPlaying(false); status("idle","오늘 코스 완료! 수고했어요"); markList(); return;
+      }
+      if($("loop").checked){ if($("shuffle").checked) build(); state.idx=0; status("idle","처음부터 다시"); await wait(1500); }
       else { setPlaying(false); status("idle","모두 들었어요"); return; }
     }
-  }catch(e){ if(!(e instanceof Abort)) {console.error(e); setPlaying(false); status("idle","재생이 멈췄어요. 다시 눌러 주세요");} }
+  }catch(e){ if(!(e instanceof Abort)){console.error(e); setPlaying(false); status("idle","재생이 멈췄어요. 다시 눌러 주세요");} }
 }
 function cancelAll(){state.run++; speechSynthesis.cancel(); [...pending].forEach(f=>f());}
-function start(){ if(!state.items.length) return; cancelAll(); setPlaying(true); loop(state.run); }
-function stop(){ cancelAll(); setPlaying(false); status("idle","일시 정지"); $("en").classList.remove("hide"); }
+function start(){
+  if(!state.items.length) return;
+  if(isCourse() && state.elapsed>=LIMIT){ state.elapsed=0; store.set("c1209_elapsed",0); }
+  cancelAll(); setPlaying(true); loop(state.run);
+}
+function stop(){ cancelAll(); setPlaying(false); status("idle","일시 정지"); reveal(); }
 function setPlaying(p){
   state.playing=p;
   $("play").setAttribute("aria-label",p?"일시 정지":"재생");
@@ -421,9 +564,21 @@ function setPlaying(p){
 }
 function step(d){
   if(!state.items.length) return;
-  state.idx=(state.idx+d+state.items.length)%state.items.length;
+  state.idx=(state.idx+d+state.items.length)%state.items.length; saveIdx();
   if(state.playing) start(); else {show(state.items[state.idx]); markList();}
 }
+
+/* ---------- course timer ---------- */
+let last=Date.now();
+function fmt(ms){const s=Math.floor(ms/1000);return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+function tick(){
+  const now=Date.now();
+  if(state.playing && isCourse()){ state.elapsed+=now-last; store.set("c1209_elapsed",state.elapsed); }
+  last=now;
+  $("timer").textContent=`${fmt(state.elapsed)} / 15:00`;
+  $("timer").classList.toggle("over",state.elapsed>=LIMIT);
+}
+setInterval(tick,1000);
 
 /* ---------- wake lock & media session ---------- */
 let lock=null;
@@ -451,13 +606,13 @@ function setupMedia(){
 }
 function updateMedia(it){
   if(!("mediaSession" in navigator)||!it||!window.MediaMetadata) return;
-  navigator.mediaSession.metadata=new MediaMetadata({title: it.kind==="dialog"?it.title:it.en, artist:`영어 습관 01일차 · ${it.sec}`, album:"출근길 영어 습관"});
+  navigator.mediaSession.metadata=new MediaMetadata({title: itemLabel(it)[0], artist:`영어 습관 · ${it.sec}`, album:"출근길 영어 습관"});
 }
 
 /* ---------- wiring ---------- */
-function bindRange(id,fmt){
+function bindRange(id,f){
   const el=$(id),o=$(id+"O"); el.value=store.get(id,el.value);
-  const f=()=>{o.textContent=fmt(+el.value);store.set(id,el.value)}; el.oninput=f; f();
+  const u=()=>{o.textContent=f(+el.value);store.set(id,el.value)}; el.oninput=u; u();
 }
 bindRange("rate",v=>v.toFixed(2)+"×");
 bindRange("gap",v=>v+"초");
@@ -465,7 +620,7 @@ bindRange("rep",v=>v+"번");
 for(const id of ["hide","loop","shuffle","wake","media"]){
   const el=$(id); el.checked=store.get(id,el.checked);
   el.onchange=()=>{store.set(id,el.checked);
-    if(id==="shuffle"){stop();state.idx=0;build();}
+    if(id==="shuffle" && !isCourse()){stop();build();}
     if(id==="media"){ if(el.checked) setupMedia(); if(silent) state.playing&&el.checked?silent.play().catch(()=>{}):silent.pause(); }
     if(id==="wake"){ el.checked&&state.playing?wakeOn():wakeOff(); }
   };
@@ -477,14 +632,13 @@ $("koVoice").onchange=()=>{store.set("koVoice",$("koVoice").value);pick()};
   b.onclick=()=>{state.mode=b.dataset.m;store.set("mode",state.mode);
     [...$("modes").children].forEach(x=>x.setAttribute("aria-pressed",x===b)); if(state.playing) start();};
 });
+[...$("tabs").children].forEach(b=>b.onclick=()=>{ if(state.tab===b.dataset.t) return; stop(); state.tab=b.dataset.t; store.set("tab",state.tab); build(); status("idle","대기 중"); });
 $("play").onclick=()=>{ if($("media").checked) setupMedia(); state.playing?stop():start(); };
 $("next").onclick=()=>step(1);
 $("prev").onclick=()=>step(-1);
 
 if(!("speechSynthesis" in window)){
   $("warn").hidden=false; $("warn").textContent="이 브라우저는 음성 읽기를 지원하지 않아요. 휴대폰의 Chrome이나 Safari로 열어 주세요.";
-} else {
-  loadVoices(); speechSynthesis.onvoiceschanged=loadVoices;
-}
+} else { loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
 renderChips(); build();
 </script>
